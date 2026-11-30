@@ -1,16 +1,15 @@
 import java.math.BigInteger;
 
 import javax.swing.SwingUtilities;
-
+import com.formdev.flatlaf.FlatLightLaf;
 import gui.MainWindow;
+import gui.NewMainWindow;
 import logic.Encryption;
 public class Main {
     public static void main(String[] args) {
-        
-        // BigInteger secretMessage = encrypt.encryptString("Yo");
-        // System.out.println(encrypt.decryptString(secretMessage));
+        FlatLightLaf.setup();
         SwingUtilities.invokeLater(() -> {
-            MainWindow window = new MainWindow();
+            NewMainWindow window = new NewMainWindow();
             window.setVisible(true);
         });
     }
