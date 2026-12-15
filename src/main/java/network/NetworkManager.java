@@ -39,6 +39,8 @@ public class NetworkManager {
     public BigInteger recievedBigInt;
     public RSAkey recievedPubKey;
 
+    public BigInteger rsaRecentCipher = BigInteger.ZERO;
+
     public NetworkManager(Consumer<String> onMessage, Consumer<String> onStatus, Encryption encrypt) {
         this.onMessage = onMessage;
         this.onStatus = onStatus;
@@ -83,33 +85,38 @@ public class NetworkManager {
         sendData(pubKey.toBytes());
     }
     // Continously listen for messages
-    // -1 Nothing (Waiting)
-    // 0 = String
-    // 1 = BigInteger
-    // 2 = Request Public Key
-    // 3 = Public Key
+    // How the data sending works is that the first 4 bytes of the data is an integer that represents what type of data is being sent. The rest of the data is the actual data.
+        // -1 Nothing (Waiting)
+        // 0 = String
+        // 1 = BigInteger
+        // 2 = Request Public Key
+        // 3 = Public Key
     private void listen() throws IOException {
         while (!socket.isClosed()) {
             recentData = receiveData();
             if (dataType == -1) {
                 dataType = ByteTranslations.byteToInt(recentData);
+                // Incoming Public Key Request
                 if (dataType == 2) {
                     onStatus.accept("Public key requested, sending...");
-                    
                     onStatus.accept("Public key sent!");
                     dataType = -1;
                 }
                 continue;
             } else {
+                // Incoming String
                 if (dataType == 0) {
                     recievedString = ByteTranslations.byteToString(recentData);
                     onMessage.accept("(Unencrypted): " + recievedString);
                     dataType = -1;
+                // Incoming BigInteger
                 } else if (dataType == 1) {
                     recievedBigInt = ByteTranslations.byteToBigInt(recentData);
+                    rsaRecentCipher = recievedBigInt;
                     recievedString = encrypt.decryptString(recievedBigInt);
                     onMessage.accept("(Decrypted with RSA): " + recievedString);
                     dataType = -1;
+                // Incoming Public Key
                 } else if (dataType == 3) {
                     recievedPubKey = ByteTranslations.byteToKey(recentData);
                     dataType = -1;

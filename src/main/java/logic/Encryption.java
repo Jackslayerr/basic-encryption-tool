@@ -19,8 +19,8 @@ public class Encryption {
     public Encryption() {
         // Reassigns values if one of them is divisible by 65537
         while (EncryptionMath.validPrimesCheck(p, q) == false) {
-            p = EncryptionMath.generateBigPrime(512);
-            q = EncryptionMath.generateBigPrime(512);
+            p = EncryptionMath.generateBigPrime(1024);
+            q = EncryptionMath.generateBigPrime(1024);
         }
         // Generate Modulus
         n = p.multiply(q);
