@@ -5,7 +5,10 @@ import java.io.*;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import javax.swing.JLabel;
 
 import logic.ByteTranslations;
 import logic.RSAkey;
@@ -27,7 +30,7 @@ public class NetworkManager {
     private Encryption encrypt;
 
     // Calls when a message arrives
-    private Consumer<String> onMessage;
+    private BiConsumer<String, BigInteger> onMessage;
     // Calls when network status changes
     private Consumer<String> onStatus;
     // Represents what data is coming through
@@ -39,13 +42,20 @@ public class NetworkManager {
     public BigInteger recievedBigInt;
     public RSAkey recievedPubKey;
 
-    public BigInteger rsaRecentCipher = BigInteger.ZERO;
 
-    public NetworkManager(Consumer<String> onMessage, Consumer<String> onStatus, Encryption encrypt) {
+
+    // Refrence the incoming encryption type
+    public String incomingEncryptionType = "Unencrypted";
+
+    // Status Label
+    private JLabel statusLabel;
+
+    public NetworkManager(BiConsumer<String, BigInteger> onMessage, Consumer<String> onStatus, Encryption encrypt, JLabel statusLabel) {
         this.onMessage = onMessage;
         this.onStatus = onStatus;
         this.pubKey = encrypt.getPublicKey();
         this.encrypt = encrypt;
+        this.statusLabel = statusLabel;
     }
 
     // Host a connection
@@ -55,8 +65,10 @@ public class NetworkManager {
                 serverSocket = new ServerSocket(port);
                 onStatus.accept("Waiting for connection...");
                 socket = serverSocket.accept();
+                serverSocket.close();
                 setupConnection();
                 onStatus.accept("Client Connected!");
+                statusLabel.setText("Connected to: " + socket.getInetAddress().getHostAddress());
                 onStatus.accept("Public keys exchanged");
                 listen();
             } catch (IOException e) {
@@ -71,6 +83,8 @@ public class NetworkManager {
                 socket = new Socket(ip, port);
                 setupConnection();
                 onStatus.accept("Client Connected!");
+                statusLabel.setText("Connected to: " + socket.getInetAddress().getHostAddress());
+                onStatus.accept("Public keys exchanged");
                 listen();
             } catch (IOException e) {
                 onStatus.accept("Error: " + e);
@@ -79,6 +93,7 @@ public class NetworkManager {
     }
     // Setup input and output streams
     private void setupConnection() throws IOException {
+        dataType = -1;
         dataInput = new DataInputStream(socket.getInputStream());
         dataOutput = new DataOutputStream(socket.getOutputStream());
         sendData(ByteBuffer.allocate(4).putInt(3).array());
@@ -92,14 +107,14 @@ public class NetworkManager {
         // 2 = Request Public Key
         // 3 = Public Key
     private void listen() throws IOException {
-        while (!socket.isClosed()) {
+        Socket currentSocket = socket;
+        try {
+            while (!socket.isClosed()) {
             recentData = receiveData();
             if (dataType == -1) {
                 dataType = ByteTranslations.byteToInt(recentData);
                 // Incoming Public Key Request
                 if (dataType == 2) {
-                    onStatus.accept("Public key requested, sending...");
-                    onStatus.accept("Public key sent!");
                     dataType = -1;
                 }
                 continue;
@@ -107,14 +122,15 @@ public class NetworkManager {
                 // Incoming String
                 if (dataType == 0) {
                     recievedString = ByteTranslations.byteToString(recentData);
-                    onMessage.accept("(Unencrypted): " + recievedString);
+                    incomingEncryptionType = "Unencrypted";
+                    onMessage.accept(recievedString, null);
                     dataType = -1;
                 // Incoming BigInteger
                 } else if (dataType == 1) {
                     recievedBigInt = ByteTranslations.byteToBigInt(recentData);
-                    rsaRecentCipher = recievedBigInt;
                     recievedString = encrypt.decryptString(recievedBigInt);
-                    onMessage.accept("(Decrypted with RSA): " + recievedString);
+                    incomingEncryptionType = "RSA-2048";
+                    onMessage.accept(recievedString, recievedBigInt);
                     dataType = -1;
                 // Incoming Public Key
                 } else if (dataType == 3) {
@@ -122,9 +138,17 @@ public class NetworkManager {
                     dataType = -1;
                 }
             }
-            // onMessage.accept(recentData);
+            
+            }
+        } finally {
+            currentSocket.close();
+            if (currentSocket == socket) {
+                onStatus.accept("Connection closed");
+                statusLabel.setText("Not Connected");
+            }
         }
-        onStatus.accept("Connection closed");
+        
+        
     }
     // Send Data
     public synchronized void sendData(byte[] data) throws IOException {
@@ -150,9 +174,11 @@ public class NetworkManager {
         try {
             if (socket != null) {
                 socket.close();
+                statusLabel.setText("Not Connected");
             }
             if (serverSocket != null) {
                 serverSocket.close();
+                statusLabel.setText("Not Connected");
             }
         } catch (IOException e) {
 

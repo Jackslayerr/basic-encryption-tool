@@ -2,7 +2,6 @@ import java.math.BigInteger;
 
 import javax.swing.SwingUtilities;
 import com.formdev.flatlaf.FlatLightLaf;
-import gui.MainWindow;
 import gui.NewMainWindow;
 import logic.Encryption;
 public class Main {

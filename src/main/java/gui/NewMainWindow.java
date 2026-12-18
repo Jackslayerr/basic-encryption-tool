@@ -5,10 +5,12 @@ import javax.swing.BorderFactory;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.function.BiConsumer;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -35,6 +37,7 @@ import network.NetworkManager;
 public class NewMainWindow extends JFrame {
     NetworkManager network;
     Encryption encrypt = new Encryption();
+    JTextArea chatArea;
     // Needs to be here so the detailChange function can access it
     JTextArea outPlainText = new JTextArea();
     JTextArea outCiphertext = new JTextArea();
@@ -60,7 +63,7 @@ public class NewMainWindow extends JFrame {
             toolBar.add(offline);
             toolBar.add(online);
             // Encryption Dropdown
-            String[] options = {"Unencrypted", "RSA"};
+            String[] options = {"Unencrypted", "RSA-2048"};
             JComboBox<String> encryptChoice = new JComboBox<>(options);
             encryptChoice.setMaximumSize(encryptChoice.getPreferredSize());
             toolBar.add(encryptChoice);
@@ -78,7 +81,7 @@ public class NewMainWindow extends JFrame {
         // Chat Section
             JPanel chatSection = new JPanel();
             chatSection.setLayout(new BoxLayout(chatSection, BoxLayout.Y_AXIS));
-            JTextArea chatArea = new JTextArea();
+            chatArea = new JTextArea();
             chatArea.setEditable(false);
             JScrollPane chatScroll = new JScrollPane(chatArea);
             chatScroll.setMaximumSize(getMaximumSize());
@@ -95,61 +98,80 @@ public class NewMainWindow extends JFrame {
             JPanel details = new JPanel();
             details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
             details.setAlignmentY(Component.TOP_ALIGNMENT);
-            JLabel title = new JLabel("Details");
-            title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
+            JLabel outgoing = new JLabel("Outgoing Transmission");
+            outgoing.setFont(outgoing.getFont().deriveFont(Font.BOLD, 24f));
+            JLabel incoming = new JLabel("Incoming Transmission");
+            incoming.setFont(incoming.getFont().deriveFont(Font.BOLD, 24f));
         // Sent message information
-            JLabel outPlainTextLabel = new JLabel("Plaintext Message Sent");
-            outPlainTextLabel.setFont(outPlainTextLabel.getFont().deriveFont(Font.PLAIN, 14f));
-            outPlainText.setEditable(false);
-            outPlainText.setLineWrap(true);
-            outPlainText.setWrapStyleWord(true);
-            JScrollPane outPlainScroll = new JScrollPane(outPlainText);
-            outPlainText.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-            JPanel outPlainDetails = new JPanel(new BorderLayout());
-            outPlainDetails.add(outPlainTextLabel, BorderLayout.NORTH);
-            outPlainDetails.add(outPlainScroll, BorderLayout.CENTER);
-            JLabel outCipherTextLabel = new JLabel("Ciphertext Sent");
+            JLabel outCipherTextLabel = new JLabel("Ciphertext");
             outCipherTextLabel.setFont(outCipherTextLabel.getFont().deriveFont(Font.PLAIN, 14f));
             outCiphertext.setEditable(false);
             outCiphertext.setLineWrap(true);
             outCiphertext.setWrapStyleWord(true);
+            outCiphertext.setBackground(Color.WHITE);
             JScrollPane outCiphertextScroll = new JScrollPane(outCiphertext);
             outCiphertext.setBorder(BorderFactory.createLineBorder(Color.BLACK));
             JPanel outCipherDetails = new JPanel(new BorderLayout());
             outCipherDetails.add(outCipherTextLabel, BorderLayout.NORTH);
             outCipherDetails.add(outCiphertextScroll, BorderLayout.CENTER);
+            JLabel outPlainTextLabel = new JLabel("Plaintext");
+            outPlainTextLabel.setFont(outPlainTextLabel.getFont().deriveFont(Font.PLAIN, 14f));
+            outPlainText.setEditable(false);
+            outPlainText.setLineWrap(true);
+            outPlainText.setWrapStyleWord(true);
+            outPlainText.setBackground(Color.WHITE);
+            JScrollPane outPlainScroll = new JScrollPane(outPlainText);
+            outPlainText.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+            JPanel outPlainDetails = new JPanel(new BorderLayout());
+            outPlainDetails.add(outPlainTextLabel, BorderLayout.NORTH);
+            outPlainDetails.add(outPlainScroll, BorderLayout.CENTER);
         // Incoming message information
-            JLabel inPlainTextLabel = new JLabel("Plaintext Message Received");
-            inPlainTextLabel.setFont(inPlainTextLabel.getFont().deriveFont(Font.PLAIN, 14f));
-            inPlainText.setEditable(false);
-            inPlainText.setLineWrap(true);
-            inPlainText.setWrapStyleWord(true);
-            JScrollPane inPlainScroll = new JScrollPane(inPlainText);
-            inPlainText.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-            JPanel inPlainDetails = new JPanel(new BorderLayout());
-            inPlainDetails.add(inPlainTextLabel, BorderLayout.NORTH);
-            inPlainDetails.add(inPlainScroll, BorderLayout.CENTER);
-            JLabel inCipherTextLabel = new JLabel("Ciphertext Recieved");
+            JLabel inCipherTextLabel = new JLabel("Ciphertext");
             inCipherTextLabel.setFont(inCipherTextLabel.getFont().deriveFont(Font.PLAIN, 14f));
             inCiphertext.setEditable(false);
             inCiphertext.setLineWrap(true);
             inCiphertext.setWrapStyleWord(true);
+            inCiphertext.setBackground(Color.WHITE);
             JScrollPane inCiphertextScroll = new JScrollPane(inCiphertext);
             inCiphertext.setBorder(BorderFactory.createLineBorder(Color.BLACK));
             JPanel inCipherDetails = new JPanel(new BorderLayout());
             inCipherDetails.add(inCipherTextLabel, BorderLayout.NORTH);
             inCipherDetails.add(inCiphertextScroll, BorderLayout.CENTER);
+            JLabel inPlainTextLabel = new JLabel("Plaintext");
+            inPlainTextLabel.setFont(inPlainTextLabel.getFont().deriveFont(Font.PLAIN, 14f));
+            inPlainText.setEditable(false);
+            inPlainText.setLineWrap(true);
+            inPlainText.setWrapStyleWord(true);
+            inPlainText.setBackground(Color.WHITE);
+            JScrollPane inPlainScroll = new JScrollPane(inPlainText);
+            inPlainText.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+            JPanel inPlainDetails = new JPanel(new BorderLayout());
+            inPlainDetails.add(inPlainTextLabel, BorderLayout.NORTH);
+            inPlainDetails.add(inPlainScroll, BorderLayout.CENTER);
         // Assemble Details / Correct Alignment
-        title.setAlignmentX(Component.LEFT_ALIGNMENT);
-        outPlainDetails.setAlignmentX(Component.LEFT_ALIGNMENT);
-        outCipherDetails.setAlignmentX(Component.LEFT_ALIGNMENT);
-        inPlainDetails.setAlignmentX(Component.LEFT_ALIGNMENT);
-        inCipherDetails.setAlignmentX(Component.LEFT_ALIGNMENT);
-        details.add(title);   
-        details.add(outPlainDetails);
-        details.add(outCipherDetails);
-        details.add(inPlainDetails);
-        details.add(inCipherDetails);
+        outgoing.setAlignmentX(Component.LEFT_ALIGNMENT);
+        incoming.setAlignmentX(Component.LEFT_ALIGNMENT);
+        details.setAlignmentX(Component.LEFT_ALIGNMENT);
+        details.add(outgoing);
+        JPanel detailOut = new JPanel();
+        detailOut.setAlignmentX(Component.LEFT_ALIGNMENT);
+        detailOut.setLayout(new BoxLayout(detailOut, BoxLayout.X_AXIS));
+        detailOut.add(outPlainDetails);
+        JLabel arrow1 = new JLabel("→");
+        arrow1.setFont(arrow1.getFont().deriveFont(Font.BOLD, 24f));
+        detailOut.add(arrow1);
+        detailOut.add(outCipherDetails);
+        details.add(detailOut);
+        details.add(incoming);
+        JPanel detailIn = new JPanel();
+        detailIn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        detailIn.setLayout(new BoxLayout(detailIn, BoxLayout.X_AXIS));
+        detailIn.add(inCipherDetails);
+        JLabel arrow2 = new JLabel("→");
+        arrow2.setFont(arrow2.getFont().deriveFont(Font.BOLD, 24f));
+        detailIn.add(arrow2);
+        detailIn.add(inPlainDetails);
+        details.add(detailIn);
         // Split Plane / Add to frame
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, chatSection, details);
         splitPane.setResizeWeight(0.5);
@@ -158,20 +180,25 @@ public class NewMainWindow extends JFrame {
         // Network
         network = new NetworkManager(
         // Incoming message
-        message -> SwingUtilities.invokeLater(() -> {
-            chatArea.append("[Them]: " + message + "\n");
-            if (encryptChoice.getSelectedItem().equals("Unencrypted")) {
+        (message, cipher) -> SwingUtilities.invokeLater(() -> {
+            if (network.incomingEncryptionType.equals("Unencrypted")) {
                 detailChange("", "", message, message);
-            } else if (encryptChoice.getSelectedItem().equals("RSA")) {
-                detailChange("", "", message, network.rsaRecentCipher.toString());
+                chatArea.append("[Them] (Unencrypted): " + message + "\n");
+            } else if (network.incomingEncryptionType.equals("RSA-2048")) {
+                chatArea.append("[Encryption]: Decrypting message with your private key..." + "\n");
+                detailChange("", "", message, cipher.toString());
+                chatArea.append("[Them] (Decrypted with RSA-2048): " + message + "\n");
             }
+           
         }),
         // Connection status
         status -> SwingUtilities.invokeLater(() -> {
             chatArea.append("[Network]: " + status + "\n");
         }),
         // Public Key
-        encrypt
+        encrypt,
+        // Status Label
+        connectionStatus
         );
         // send Input
             send.addActionListener(e -> {
@@ -199,16 +226,15 @@ public class NewMainWindow extends JFrame {
                             inputText.setText("");
                         }
                     // RSA
-                    } else if (encryptChoice.getSelectedItem().equals("RSA")) {
-                        chatArea.append("[You] (Sending via RSA): " + inputTextString + "\n");
+                    } else if (encryptChoice.getSelectedItem().equals("RSA-2048")) {
+                        chatArea.append("[You] (Sending via RSA-2048): " + inputTextString + "\n");
                         if (online.isSelected()) {
                             try {
-                            chatArea.append("[Network]: Requesting recipient public key" + "\n");
                             network.sendData(ByteBuffer.allocate(4).putInt(2).array());
-                            chatArea.append("[Network]: Public key received" + "\n");
-                            chatArea.append("[Encryption]: Encrypting message" + "\n");
+                            if (messageTooLong(inputTextString, network.recievedPubKey)) return;
+                            chatArea.append("[Encryption]: Encrypting message with their public key..." + "\n");
                             BigInteger encryptedMessage = encrypt.encryptStringWithPubKey(inputTextString, network.recievedPubKey);
-                            chatArea.append("[Network]: Sending encrypted message" + "\n");
+                            chatArea.append("[Network]: Sending encrypted message..." + "\n");
                             network.sendData(ByteBuffer.allocate(4).putInt(1).array());
                             network.sendData(encryptedMessage.toByteArray());
                             chatArea.append("[Network]: Encrypted message sent!" + "\n");
@@ -218,13 +244,15 @@ public class NewMainWindow extends JFrame {
                                 chatArea.append("[Network]: Failed to send message: " + ex2.getMessage() + "\n");
                             }
                         } else {
-                            chatArea.append("[Local]: Requesting recipient public key" + "\n");
+                            if (messageTooLong(inputTextString, encrypt.getPublicKey())) return;
+                            chatArea.append("[Local]: Requesting your public key..." + "\n");
                             chatArea.append("[Local]: Public key received" + "\n");
-                            chatArea.append("[Encryption]: Encrypting message" + "\n");
+                            chatArea.append("[Encryption]: Encrypting message with your public key..." + "\n");
                             BigInteger encryptedLocalMessage = encrypt.encryptString(inputTextString);
-                            chatArea.append("[Local]: Sending encrypted message" + "\n");
+                            chatArea.append("[Local]: Sending encrypted message..." + "\n");
                             chatArea.append("[Local]: Encrypted message sent!" + "\n");
-                            chatArea.append("[You] (Sent via RSA): " + encrypt.decryptString(encryptedLocalMessage) + "\n");
+                            chatArea.append("[Encryption]: Decrypting message with your private key..." + "\n");
+                            chatArea.append("[You] (Sent and decrypted via RSA-2048): " + encrypt.decryptString(encryptedLocalMessage) + "\n");
                             detailChange(encrypt.decryptString(encryptedLocalMessage), encryptedLocalMessage.toString(), encrypt.decryptString(encryptedLocalMessage), encryptedLocalMessage.toString());
                             inputText.setText("");
                         }
@@ -273,5 +301,14 @@ public class NewMainWindow extends JFrame {
             inCiphertext.setText(inCipher);
         }
     }
-    
+    private boolean messageTooLong(String message, RSAkey key) {
+        int length = message.getBytes(StandardCharsets.UTF_8).length;
+        int maxLength = key.getModulus().bitLength()/8;
+        if (length >= maxLength) {
+            chatArea.append("[Encryption]: Message too long to encrypt (max " + (maxLength-1) + " bytes)" + "\n");
+            return true;
+        } else {
+            return false;
+        }
+    }
 }

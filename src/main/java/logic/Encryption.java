@@ -5,9 +5,9 @@ import java.util.Arrays;
 
 public class Encryption {
     // Prime Number 1 (Secret)
-    private BigInteger p = EncryptionMath.generateBigPrime(512);
+    private BigInteger p = EncryptionMath.generateBigPrime(1024);
     // Prime Number 2 (Secret)
-    private BigInteger q = EncryptionMath.generateBigPrime(512);
+    private BigInteger q = EncryptionMath.generateBigPrime(1024);
     // Modulus (Public)
     BigInteger n;
     // Exponent (Public)
