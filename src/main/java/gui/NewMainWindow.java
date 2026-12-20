@@ -5,12 +5,10 @@ import javax.swing.BorderFactory;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
-import java.awt.GridLayout;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.function.BiConsumer;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -72,6 +70,10 @@ public class NewMainWindow extends JFrame {
             JButton connect = new JButton("Connect");
             toolBar.add(host);
             toolBar.add(connect);
+            JTextField portField = new JTextField("5000", 5);
+            portField.setMaximumSize(portField.getPreferredSize());
+            toolBar.add(new JLabel("Port: "));
+            toolBar.add(portField);
             // Add Glue (To push status to the right)
             toolBar.add(Box.createHorizontalGlue());
             // Status
@@ -181,10 +183,10 @@ public class NewMainWindow extends JFrame {
         network = new NetworkManager(
         // Incoming message
         (message, cipher) -> SwingUtilities.invokeLater(() -> {
-            if (network.incomingEncryptionType.equals("Unencrypted")) {
+            if (cipher == null) {
                 detailChange("", "", message, message);
                 chatArea.append("[Them] (Unencrypted): " + message + "\n");
-            } else if (network.incomingEncryptionType.equals("RSA-2048")) {
+            } else {
                 chatArea.append("[Encryption]: Decrypting message with your private key..." + "\n");
                 detailChange("", "", message, cipher.toString());
                 chatArea.append("[Them] (Decrypted with RSA-2048): " + message + "\n");
@@ -262,7 +264,10 @@ public class NewMainWindow extends JFrame {
         // host Input
         host.addActionListener(e -> {
             if (online.isSelected()) {
-                network.startServer(5000);
+                int port = getPort(portField);
+                if (port != -1) {
+                    network.startServer(port);
+                }
             } else {
                 chatArea.append("[Network]: Failed, make sure online mode is turned on" + "\n");
             }     
@@ -270,10 +275,11 @@ public class NewMainWindow extends JFrame {
         // connect Input
         connect.addActionListener(e -> {
             if (online.isSelected()) {
-                network.close();
                 String ip = JOptionPane.showInputDialog(this, "Enter the server IP address");
-                if (ip != null && !ip.isBlank()) {
-                    network.connectToServer(ip.trim(), 5000);
+                int port = getPort(portField);
+                if (ip != null && !ip.isBlank() && port != -1) {
+                    network.close();
+                    network.connectToServer(ip.trim(), port);
                 }
             } else {
                 chatArea.append("[Network]: Failed, make sure online mode is turned on" + "\n");
@@ -310,5 +316,17 @@ public class NewMainWindow extends JFrame {
         } else {
             return false;
         }
+    }
+    private int getPort(JTextField field) {
+        try {
+            int port = Integer.parseInt(field.getText().trim());
+            if (port >= 1 && port <= 65535) {
+                return port;
+            }
+        } catch (NumberFormatException e) {
+            
+        }
+        chatArea.append("[Network]: Invalid port (Use 1-65535)" + "\n");
+        return -1;
     }
 }

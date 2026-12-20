@@ -9,6 +9,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
 
 import logic.ByteTranslations;
 import logic.RSAkey;
@@ -68,7 +69,7 @@ public class NetworkManager {
                 serverSocket.close();
                 setupConnection();
                 onStatus.accept("Client Connected!");
-                statusLabel.setText("Connected to: " + socket.getInetAddress().getHostAddress());
+                SwingUtilities.invokeLater(() -> statusLabel.setText("Connected to: " + socket.getInetAddress().getHostAddress()));
                 onStatus.accept("Public keys exchanged");
                 listen();
             } catch (IOException e) {
@@ -80,10 +81,11 @@ public class NetworkManager {
     public void connectToServer(String ip, int port) {
         new Thread(() -> {
             try {
-                socket = new Socket(ip, port);
+                socket = new Socket();
+                socket.connect(new InetSocketAddress(ip, port), 5000);
                 setupConnection();
                 onStatus.accept("Client Connected!");
-                statusLabel.setText("Connected to: " + socket.getInetAddress().getHostAddress());
+                SwingUtilities.invokeLater(() -> statusLabel.setText("Connected to: " + socket.getInetAddress().getHostAddress()));
                 onStatus.accept("Public keys exchanged");
                 listen();
             } catch (IOException e) {
@@ -144,7 +146,7 @@ public class NetworkManager {
             currentSocket.close();
             if (currentSocket == socket) {
                 onStatus.accept("Connection closed");
-                statusLabel.setText("Not Connected");
+                SwingUtilities.invokeLater(() -> statusLabel.setText("Not Connected"));
             }
         }
         
