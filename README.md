@@ -20,6 +20,8 @@ This program includes features to help the user see how encryption works on a ba
 - Details to show cipher and plain text of incoming and outgoing messages
 - A clean UI look (courtesy of FlatLaf)
 
+## **WARMING: This tool only shows the fundamental steps of encryption and does not follow all modern standards, so do not send any sensitive information using this tool!**
+
 ## Installation
 In order to run this program, you'll need
 
