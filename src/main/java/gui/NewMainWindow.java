@@ -72,7 +72,7 @@ public class NewMainWindow extends JFrame {
             toolBar.add(connect);
             JTextField portField = new JTextField("5000", 5);
             portField.setMaximumSize(portField.getPreferredSize());
-            toolBar.add(new JLabel("Port: "));
+            toolBar.add(new JLabel(" Port: "));
             toolBar.add(portField);
             // Add Glue (To push status to the right)
             toolBar.add(Box.createHorizontalGlue());

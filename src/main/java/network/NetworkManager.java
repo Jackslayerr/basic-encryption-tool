@@ -4,7 +4,6 @@ import java.net.*;
 import java.io.*;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -45,7 +44,7 @@ public class NetworkManager {
 
 
 
-    // Refrence the incoming encryption type
+    // Refrence the incoming encryption type / Not used at the moment   
     public String incomingEncryptionType = "Unencrypted";
 
     // Status Label
