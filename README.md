@@ -2,7 +2,7 @@
 A java program that demonstrates basic encryption and decryption principles using RSA
 
 > [!WARNING]
-> This tool only shows the fundamental steps of encryption and does not follow all modern standards for educational purposes, so **do not send any sensitive information using this tool!**
+> This tool only shows the fundamental steps of encryption for educational purposes and does not follow all modern standards, so **do not send any sensitive information using this tool!**
 
 ## Contents
 - [Features](#features)
